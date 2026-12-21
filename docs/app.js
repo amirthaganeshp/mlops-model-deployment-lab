@@ -93,6 +93,94 @@ function renderSrv() {
   document.getElementById('srvMeta').textContent = SRVS[srvId].note;
 }
 
+// --- 40. Interactive Before/After Visual Examples for All 5 Drift Types + Skew ---
+let driftExId = 'data';
+const DRIFT_EX = {
+  data: {
+    lbl: 'Data Drift P(X)',
+    note: '<strong>Data Drift (Covariate Shift):</strong> Same buying rule (<code>P(Y|X)</code> unchanged), but input ages shifted from ~25 to ~55. Old model gets less accurate in the new high-age region where it saw few examples.',
+    svg: () => `<svg viewBox="0 0 760 142">
+      <rect x="20" y="14" width="330" height="114" rx="9" fill="rgba(15,23,42,0.32)" stroke="#38bdf8"/><text x="185" y="34" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">Training (Before): Mostly Young Users</text>
+      <path d="M50,104 Q115,32 180,104" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2.4"/>
+      <text x="115" y="119" text-anchor="middle" fill="var(--text)" font-size="9.5">Age ~25</text><text x="270" y="119" text-anchor="middle" fill="var(--muted)" font-size="9">Age ~55</text>
+      <text x="380" y="76" text-anchor="middle" fill="#fb923c" font-size="18" font-weight="700">→</text>
+      <rect x="410" y="14" width="330" height="114" rx="9" fill="rgba(15,23,42,0.32)" stroke="#fb923c"/><text x="575" y="34" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="700">Production (After): Older Users Arrive!</text>
+      <path d="M440,104 Q505,32 570,104" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.5"/>
+      <path d="M545,104 Q625,32 705,104" fill="rgba(251,146,60,0.3)" stroke="#fb923c" stroke-width="2.4"/>
+      <text x="505" y="119" text-anchor="middle" fill="var(--muted)" font-size="9">Old ~25</text><text x="625" y="119" text-anchor="middle" fill="#fb923c" font-size="9.5" font-weight="700">New ~55 (shifted!)</text>
+    </svg>`,
+  },
+  concept: {
+    lbl: 'Concept Drift P(Y|X)',
+    note: '<strong>Concept Drift:</strong> Inputs look the <em>same</em>, but the <strong>relationship / rule flipped!</strong> E.g., a pandemic or shock flips which customers buy — old model is confidently wrong until retrained.',
+    svg: () => `<svg viewBox="0 0 760 142">
+      <rect x="20" y="14" width="330" height="114" rx="9" fill="rgba(15,23,42,0.32)" stroke="#38bdf8"/><text x="185" y="34" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">Before: Store Foot Traffic = High Sales</text>
+      <line x1="60" y1="104" x2="310" y2="48" stroke="#34d399" stroke-width="2.8"/>
+      <circle cx="95" cy="96" r="5" fill="#38bdf8"/><circle cx="170" cy="79" r="5" fill="#38bdf8"/><circle cx="255" cy="60" r="5" fill="#34d399"/>
+      <text x="185" y="118" text-anchor="middle" fill="var(--muted)" font-size="9">Positive slope: More visits → More sales</text>
+      <text x="380" y="76" text-anchor="middle" fill="#f43f5e" font-size="18" font-weight="700">→</text>
+      <rect x="410" y="14" width="330" height="114" rx="9" fill="rgba(15,23,42,0.32)" stroke="#f43f5e"/><text x="575" y="34" text-anchor="middle" fill="#f43f5e" font-size="11" font-weight="700">After Shock: Same Inputs, Rule FLIPPED!</text>
+      <line x1="450" y1="104" x2="700" y2="48" stroke="#34d399" stroke-width="1.6" stroke-dasharray="4,3" opacity="0.45"/>
+      <line x1="450" y1="54" x2="700" y2="100" stroke="#f43f5e" stroke-width="2.8"/>
+      <text x="575" y="118" text-anchor="middle" fill="#f43f5e" font-size="9.5" font-weight="700">Old rule breaks — online shopping flipped P(Y|X)!</text>
+    </svg>`,
+  },
+  label: {
+    lbl: 'Label Drift P(Y)',
+    note: '<strong>Label Drift (Prior Shift):</strong> The baseline class balance changed sharply (fraud surged from <strong>2% → 18%</strong>). Even if individual fraud tricks look the same, class probabilities need recalibration!',
+    svg: () => `<svg viewBox="0 0 760 142">
+      <rect x="20" y="14" width="330" height="114" rx="9" fill="rgba(15,23,42,0.32)" stroke="#38bdf8"/><text x="185" y="34" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">Training Labels: 2% Fraud</text>
+      <rect x="60" y="54" width="230" height="24" rx="4" fill="#34d399" opacity="0.8"/><text x="175" y="70" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">Normal: 98%</text>
+      <rect x="60" y="88" width="10" height="24" rx="3" fill="#f43f5e"/><text x="78" y="104" fill="#f43f5e" font-size="10" font-weight="700">Fraud: 2%</text>
+      <text x="380" y="76" text-anchor="middle" fill="#fb923c" font-size="18" font-weight="700">→</text>
+      <rect x="410" y="14" width="330" height="114" rx="9" fill="rgba(15,23,42,0.32)" stroke="#fb923c"/><text x="575" y="34" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="700">Production Labels: Fraud Surge (18%!)</text>
+      <rect x="450" y="54" width="192" height="24" rx="4" fill="#34d399" opacity="0.8"/><text x="546" y="70" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">Normal: 82%</text>
+      <rect x="450" y="88" width="64" height="24" rx="4" fill="#f43f5e"/><text x="524" y="104" fill="#f43f5e" font-size="10" font-weight="700">Fraud: 18% (9× higher!)</text>
+    </svg>`,
+  },
+  pred: {
+    lbl: 'Prediction Drift P(Ŷ)',
+    note: '<strong>Prediction Drift:</strong> Tracks the model’s <em>own outputs</em> when real labels arrive weeks/months later. Approval rate dropping from <strong>68% → 28%</strong> is your instant early-warning siren!',
+    svg: () => `<svg viewBox="0 0 760 142">
+      <rect x="20" y="14" width="330" height="114" rx="9" fill="rgba(15,23,42,0.32)" stroke="#38bdf8"/><text x="185" y="34" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">Baseline Loan Approvals (Ŷ): 68%</text>
+      <rect x="60" y="58" width="176" height="32" rx="5" fill="#34d399" opacity="0.85"/><text x="148" y="79" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">Approved: 68%</text>
+      <rect x="240" y="58" width="80" height="32" rx="5" fill="#94a3b8" opacity="0.65"/><text x="280" y="79" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">32%</text>
+      <text x="380" y="76" text-anchor="middle" fill="#fb923c" font-size="18" font-weight="700">→</text>
+      <rect x="410" y="14" width="330" height="114" rx="9" fill="rgba(15,23,42,0.32)" stroke="#fb923c"/><text x="575" y="34" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="700">Today’s Model Outputs (Ŷ): 28%!</text>
+      <rect x="450" y="58" width="76" height="32" rx="5" fill="#fb923c"/><text x="488" y="79" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">28%</text>
+      <rect x="530" y="58" width="180" height="32" rx="5" fill="#f43f5e" opacity="0.7"/><text x="620" y="79" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">Denied: 72% (Alert!)</text>
+    </svg>`,
+  },
+  upstream: {
+    lbl: 'Upstream Drift',
+    note: '<strong>Upstream Data Drift:</strong> A silent engineering/schema bug breaks incoming data (e.g., sensor switched <code>°F → °C</code> or API started sending <code>NULL</code>s). Always validate schemas BEFORE inference!',
+    svg: () => `<svg viewBox="0 0 760 142">
+      <rect x="20" y="22" width="330" height="98" rx="9" fill="rgba(52,211,153,0.12)" stroke="#34d399"/><text x="185" y="46" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">Healthy Upstream Payload (v1 API)</text>
+      <rect x="56" y="60" width="258" height="40" rx="6" fill="rgba(15,23,42,0.45)" stroke="#34d399"/><text x="185" y="84" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">{ temp: 72.0, unit: "F", status: "ok" }</text>
+      <text x="380" y="76" text-anchor="middle" fill="#f43f5e" font-size="18" font-weight="700">→</text>
+      <rect x="410" y="22" width="330" height="98" rx="9" fill="rgba(244,63,94,0.14)" stroke="#f43f5e"/><text x="575" y="46" text-anchor="middle" fill="#f43f5e" font-size="11" font-weight="700">Broken Schema Change (v2 API!)</text>
+      <rect x="446" y="60" width="258" height="40" rx="6" fill="rgba(15,23,42,0.45)" stroke="#f43f5e"/><text x="575" y="84" text-anchor="middle" fill="#f43f5e" font-size="11" font-weight="700">{ temp: 22.2 (°C!), status: null }</text>
+    </svg>`,
+  },
+  skew: {
+    lbl: 'Training–Serving Skew',
+    note: '<strong>Training–Serving Skew (Day-0 Launch Bug!):</strong> Unlike drift over time, skew happens immediately because training &amp; serving run <strong>different feature code</strong>. Fixed by a single shared <strong>Feature Store</strong>!',
+    svg: () => `<svg viewBox="0 0 760 142">
+      <rect x="20" y="22" width="330" height="98" rx="9" fill="rgba(56,189,248,0.14)" stroke="#38bdf8"/><text x="185" y="46" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">Notebook Training SQL</text>
+      <rect x="52" y="60" width="266" height="40" rx="6" fill="rgba(15,23,42,0.45)" stroke="#38bdf8"/><text x="185" y="84" text-anchor="middle" fill="var(--text)" font-size="10.5" font-weight="700">avg_spend_30d = $120.00 (30 days)</text>
+      <text x="380" y="76" text-anchor="middle" fill="#f43f5e" font-size="16" font-weight="700">≠</text>
+      <rect x="410" y="22" width="330" height="98" rx="9" fill="rgba(244,63,94,0.14)" stroke="#f43f5e"/><text x="575" y="46" text-anchor="middle" fill="#f43f5e" font-size="11" font-weight="700">Live FastAPI Python Code (Bug!)</text>
+      <rect x="442" y="60" width="266" height="40" rx="6" fill="rgba(15,23,42,0.45)" stroke="#f43f5e"/><text x="575" y="84" text-anchor="middle" fill="#f43f5e" font-size="10.5" font-weight="700">avg_spend_7d = $28.00 (7 days!)</text>
+    </svg>`,
+  },
+};
+function renderDriftEx() {
+  document.getElementById('driftExTabs').innerHTML = Object.entries(DRIFT_EX).map(([id, o]) => `<button type="button" class="seg-btn ${id === driftExId ? 'active' : ''}" data-id="${id}">${o.lbl}</button>`).join('');
+  document.getElementById('driftExTabs').querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => { driftExId = b.dataset.id; renderDriftEx(); }));
+  document.getElementById('driftExSvg').innerHTML = DRIFT_EX[driftExId].svg();
+  document.getElementById('driftExNote').innerHTML = DRIFT_EX[driftExId].note;
+}
+
 // --- 4A. 4 Temporal Drift Patterns SVG ---
 document.getElementById('driftPatSvg').innerHTML = `
 <svg viewBox="0 0 760 128">
@@ -181,4 +269,5 @@ document.getElementById('modGrid').innerHTML = [
 renderGlossary();
 renderGate();
 renderSrv();
+renderDriftEx();
 renderDrift();
