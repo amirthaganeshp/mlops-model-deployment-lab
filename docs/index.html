@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MLOps &amp; Model Deployment Visual Lab | FastAPI, MLflow, Drift &amp; Feature Stores</title>
+  <meta name="description" content="Interactive visual lab for MLOps & Model Deployment: CI/CD/CT lifecycle, MLflow Model Registry & promotion gate, FastAPI serving, Canary/Shadow rollouts, PSI drift monitoring, and Online vs Offline Feature Stores.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261220a">
+  <script>try{var s=localStorage.getItem('theme');if(s)document.documentElement.setAttribute('data-theme',s);}catch(e){}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <div class="brand-group">
+        <a class="back-link" href="https://amirthaganeshp.github.io/">← Portfolio</a>
+        <span class="sep">/</span>
+        <span class="brand-title">MLOps &amp; Model Deployment Lab</span>
+      </div>
+      <div class="top-actions">
+        <a class="btn-outline" href="https://github.com/amirthaganeshp/mlops-model-deployment-lab" target="_blank" rel="noopener">GitHub Repo →</a>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">FastAPI Serving · MLflow Registry · PSI Drift Monitoring · Feature Stores · CI/CD/CT</p>
+      <h1>MLOps &amp; Model Deployment — Visually Explained</h1>
+      <p class="lead">
+        Bridge the gap from <strong>Jupyter notebook → reliable production AI</strong>: track runs in <strong>MLflow</strong>, gate releases automatically, serve live predictions with <strong>FastAPI + Docker</strong>, roll out safely via <strong>Shadow / Canary</strong>, prevent <strong>Training–Serving Skew</strong> with a Feature Store, and catch <strong>Data Drift (PSI)</strong>!
+      </p>
+      <div class="chap-pills">
+        <a href="#chGlossary">0. Plain-English Glossary</a>
+        <a href="#chLoop">1. MLOps Lifecycle Loop</a>
+        <a href="#chGate">2. Registry &amp; Promotion Gate</a>
+        <a href="#chServe">3. Serving &amp; Rollout Strategies</a>
+        <a href="#chDrift">4. Data Drift (PSI) Simulator</a>
+        <a href="#chFeature">5. Feature Store (Online vs Offline)</a>
+        <a href="#chMods">6. Guides &amp; Code</a>
+      </div>
+    </section>
+
+    <section id="chGlossary" class="panel section">
+      <div class="sec-head row-between">
+        <div>
+          <h2>0. Start Here: Plain-English MLOps Glossary (Zero Jargon!)</h2>
+          <p>Search any term or filter by group to see its simple meaning &amp; everyday analogy.</p>
+        </div>
+        <div id="glossTabs" class="seg-buttons"></div>
+      </div>
+      <div class="inline-controls">
+        <input id="glossSearch" type="text" placeholder="Search (e.g., MLflow, PSI, Canary, Skew, Feature Store)..." style="width:100%;max-width:380px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-size:12.5px;">
+      </div>
+      <div id="glossGrid" class="card-grid-3"></div>
+    </section>
+
+    <section id="chLoop" class="panel section">
+      <div class="sec-head">
+        <h2>1. End-to-End MLOps Lifecycle (CI / CD / CT Loop)</h2>
+        <p>Unlike regular software, ML systems must monitor <strong>code + data + model quality</strong> continuously and retrain when the real world shifts.</p>
+      </div>
+      <div id="loopSvg" class="chart-wrap"></div>
+    </section>
+
+    <section id="chGate" class="section two-col">
+      <div class="panel">
+        <div class="sec-head">
+          <h2>2. Model Registry &amp; Automated Promotion Gate</h2>
+          <p>Current Champion <strong>v2 (Prod)</strong> has <code>AUC = 0.850</code>. Slide Challenger <strong>v3 (Staging)</strong> metrics to test the CI/CD gate!</p>
+        </div>
+        <div class="inline-controls">
+          <label>v3 AUC: <strong id="gtAucVal">0.870</strong> <input id="gtAuc" type="range" min="0.82" max="0.93" step="0.005" value="0.870"></label>
+          <label>v3 p95 Latency: <strong id="gtLatVal">45 ms</strong> <input id="gtLat" type="range" min="20" max="140" step="5" value="45"></label>
+        </div>
+        <div id="gtOut" class="card-grid"></div>
+      </div>
+
+      <div id="chServe" class="panel">
+        <div class="sec-head row-between">
+          <div>
+            <h2>3. Serving &amp; Safe Rollout Strategies</h2>
+            <p>Click a strategy to see how traffic flows to your new model safely.</p>
+          </div>
+          <div id="srvTabs" class="seg-buttons"></div>
+        </div>
+        <div id="srvSvg" class="chart-wrap"></div>
+        <div id="srvMeta" class="meta-bar"></div>
+      </div>
+    </section>
+
+    <section id="chDrift" class="panel section">
+      <div class="sec-head">
+        <h2>4. Interactive Data Drift Simulator (PSI — Population Stability Index)</h2>
+        <p>Slide how far <strong>Production data</strong> (orange) shifts away from <strong>Training data</strong> (blue) and watch PSI cross the <code>0.10</code> (Monitor) and <code>0.20</code> (Retrain!) thresholds.</p>
+      </div>
+      <div class="inline-controls">
+        <label>Distribution Shift: <strong id="drShiftVal">0.6</strong> <input id="drShift" type="range" min="0" max="2.5" step="0.1" value="0.6"></label>
+      </div>
+      <div class="two-col">
+        <div id="drSvg" class="chart-wrap"></div>
+        <div id="drCards" class="card-grid"></div>
+      </div>
+    </section>
+
+    <section id="chFeature" class="panel section">
+      <div class="sec-head">
+        <h2>5. Feature Store: Offline vs Online (Zero Training–Serving Skew!)</h2>
+        <p>One shared feature definition feeds both <strong>BigQuery/Parquet (training)</strong> and <strong>Redis/Bigtable (&lt;10 ms live FastAPI serving)</strong>.</p>
+      </div>
+      <div id="fsSvg" class="chart-wrap"></div>
+    </section>
+
+    <section id="chMods" class="panel section">
+      <div class="sec-head">
+        <h2>6. Markdown Guides &amp; Pure-Python Code</h2>
+        <p>Click any module to open it directly on GitHub.</p>
+      </div>
+      <div id="modGrid" class="card-grid"></div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>Built from <a href="https://github.com/amirthaganeshp/mlops-model-deployment-lab" target="_blank" rel="noopener">mlops-model-deployment-lab</a> · Amirtha Ganesh Pugazhendhi</span>
+  </footer>
+  <script src="app.js?v=20261220a" defer></script>
+</body>
+</html>
