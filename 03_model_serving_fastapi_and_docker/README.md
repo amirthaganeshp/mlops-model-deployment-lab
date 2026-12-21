@@ -1,10 +1,19 @@
 # 03 · Model Serving: FastAPI, Pydantic & Docker
 
-## 1. Batch vs Online Serving
-- **Batch Serving:** Run nightly in BigQuery/Spark/Airflow and write scores to a table (`churn_scores`). Cheap & simple when instant scoring isn't needed.
-- **Online (Real-Time) Serving:** Expose a lightweight **FastAPI** HTTP endpoint inside **Docker** (deployed on Cloud Run, GKE, or Kubernetes) answering predictions in `< 50 ms`.
+## 1. Model Deployment Patterns
+| Pattern | How It Works | Best For | Common Tools |
+|---|---|---|---|
+| **Real-Time (Online)** | REST or gRPC API endpoint for immediate predictions | Fraud detection, recs, interactive apps | `FastAPI`, `Triton`, `TorchServe`, `TF Serving` |
+| **Batch (Offline)** | Scheduled inference on large datasets → DB/warehouse | Churn scoring, demand forecasting, nightly reports | `Spark`, `BigQuery ML`, `AWS Batch`, `Airflow` |
+| **Streaming** | Continuous event streams in near real time | IoT telemetry, clickstreams, dynamic pricing | `Kafka`, `Flink`, `Google Cloud Dataflow` |
+| **Edge Deployment** | Lightweight models directly on local hardware | Mobile apps, autonomous vehicles, sensors | `TFLite`, `Core ML`, `ONNX Runtime` |
 
-## 2. Minimal FastAPI Prediction Service
+## 2. Essential Deployment Concepts
+- **Model Serialization:** Portable weight formats (`ONNX`, `SavedModel`, `safetensors`).
+- **Inference Optimization:** **Quantization** (`FP32 → INT8`, ~4× smaller & faster) and **Pruning** (removing redundant parameters).
+- **Stateless Serving & Autoscaling:** Docker containers behind a load balancer scaling replicas automatically with traffic.
+
+## 3. Minimal FastAPI Prediction Service
 ```python
 from fastapi import FastAPI
 from pydantic import BaseModel, Field

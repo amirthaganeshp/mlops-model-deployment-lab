@@ -34,13 +34,27 @@
         Bridge the gap from <strong>Jupyter notebook → reliable production AI</strong>: track runs in <strong>MLflow</strong>, gate releases automatically, serve live predictions with <strong>FastAPI + Docker</strong>, roll out safely via <strong>Shadow / Canary</strong>, prevent <strong>Training–Serving Skew</strong> with a Feature Store, and catch <strong>Data Drift (PSI)</strong>!
       </p>
       <div class="chap-pills">
-        <a href="#chGlossary">0. Plain-English Glossary</a>
-        <a href="#chLoop">1. MLOps Lifecycle Loop</a>
-        <a href="#chGate">2. Registry &amp; Promotion Gate</a>
-        <a href="#chServe">3. Serving &amp; Rollout Strategies</a>
-        <a href="#chDrift">4. Data Drift (PSI) Simulator</a>
-        <a href="#chFeature">5. Feature Store (Online vs Offline)</a>
+        <a href="#chPillars">0A. 3 Pillars of MLOps</a>
+        <a href="#chGlossary">0B. Glossary</a>
+        <a href="#chLoop">1. Lifecycle Loop</a>
+        <a href="#chGate">2. Registry &amp; Gate</a>
+        <a href="#chServe">3. Deployment Patterns &amp; Rollouts</a>
+        <a href="#chDrift">4. 3 Failure Modes &amp; PSI</a>
+        <a href="#chFeature">5. Feature Store</a>
         <a href="#chMods">6. Guides &amp; Code</a>
+      </div>
+    </section>
+
+    <section id="chPillars" class="panel section">
+      <div class="sec-head">
+        <h2>0A. The Three Pillars of MLOps (Why MLOps ≠ DevOps)</h2>
+        <p>Traditional DevOps tracks static <strong>Code</strong>. MLOps must keep <strong>Code + Data + Model Artifacts</strong> synchronized so models stay accurate as real-world data evolves.</p>
+      </div>
+      <div id="pillarSvg" class="chart-wrap" style="margin-bottom:10px;"></div>
+      <div class="card-grid-3">
+        <div class="card why-card"><strong>1. Code</strong><span>Training scripts, feature transformation logic, and model architecture definitions.</span></div>
+        <div class="card ok-card"><strong>2. Data</strong><span>Raw datasets, validation schemas, and feature definitions used to train &amp; evaluate.</span></div>
+        <div class="card warn-card"><strong>3. Model Artifacts</strong><span>Serialized weights (<code>ONNX</code>, <code>SavedModel</code>, <code>safetensors</code>), hyperparameters &amp; dependencies.</span></div>
       </div>
     </section>
 
@@ -92,10 +106,43 @@
       </div>
     </section>
 
+    <section id="chPatterns" class="panel section">
+      <div class="sec-head">
+        <h2>3B. Model Deployment Patterns &amp; Inference Optimization</h2>
+        <p>Pick your deployment pattern based on latency, traffic volume, and hardware — plus serialization &amp; optimization tips.</p>
+      </div>
+      <div style="overflow-x:auto;margin-bottom:10px;">
+        <table style="width:100%;border-collapse:collapse;font-size:12.2px;">
+          <thead><tr>
+            <th style="border:1px solid var(--border);padding:7px 10px;background:var(--surface-2);color:var(--accent);text-align:left;">Pattern</th>
+            <th style="border:1px solid var(--border);padding:7px 10px;background:var(--surface-2);color:var(--accent);text-align:left;">How It Works</th>
+            <th style="border:1px solid var(--border);padding:7px 10px;background:var(--surface-2);color:var(--accent);text-align:left;">Best For</th>
+            <th style="border:1px solid var(--border);padding:7px 10px;background:var(--surface-2);color:var(--accent);text-align:left;">Common Tools</th>
+          </tr></thead>
+          <tbody>
+            <tr><td style="border:1px solid var(--border);padding:7px 10px;"><strong>Real-Time (Online)</strong></td><td style="border:1px solid var(--border);padding:7px 10px;">REST or gRPC API endpoint for immediate predictions</td><td style="border:1px solid var(--border);padding:7px 10px;">Fraud detection, recs, interactive apps</td><td style="border:1px solid var(--border);padding:7px 10px;">FastAPI, Triton, TorchServe, TF Serving</td></tr>
+            <tr><td style="border:1px solid var(--border);padding:7px 10px;"><strong>Batch (Offline)</strong></td><td style="border:1px solid var(--border);padding:7px 10px;">Scheduled inference on large datasets → warehouse</td><td style="border:1px solid var(--border);padding:7px 10px;">Churn scoring, demand forecast, nightly reports</td><td style="border:1px solid var(--border);padding:7px 10px;">Spark, BigQuery ML, AWS Batch, Airflow</td></tr>
+            <tr><td style="border:1px solid var(--border);padding:7px 10px;"><strong>Streaming</strong></td><td style="border:1px solid var(--border);padding:7px 10px;">Continuous event streams via message brokers</td><td style="border:1px solid var(--border);padding:7px 10px;">IoT telemetry, clickstreams, dynamic pricing</td><td style="border:1px solid var(--border);padding:7px 10px;">Kafka, Flink, Google Cloud Dataflow</td></tr>
+            <tr><td style="border:1px solid var(--border);padding:7px 10px;"><strong>Edge Deployment</strong></td><td style="border:1px solid var(--border);padding:7px 10px;">Lightweight models running directly on local devices</td><td style="border:1px solid var(--border);padding:7px 10px;">Mobile apps, autonomous vehicles, sensors</td><td style="border:1px solid var(--border);padding:7px 10px;">TFLite, Core ML, ONNX Runtime</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-grid-3">
+        <div class="card why-card"><strong>Model Serialization</strong><span>Save weights in portable formats (<code>ONNX</code>, <code>SavedModel</code>, <code>safetensors</code>) so serving doesn’t need training code.</span></div>
+        <div class="card ok-card"><strong>Inference Optimization</strong><span><strong>Quantization</strong> (<code>FP32 → INT8</code>, ~4× smaller/faster) &amp; <strong>Pruning</strong> (drop redundant weights).</span></div>
+        <div class="card warn-card"><strong>Stateless Autoscaling &amp; Rollbacks</strong><span>Wrap in Docker behind a load balancer; K8s reverts automatically if latency or errors spike.</span></div>
+      </div>
+    </section>
+
     <section id="chDrift" class="panel section">
       <div class="sec-head">
-        <h2>4. Interactive Data Drift Simulator (PSI — Population Stability Index)</h2>
-        <p>Slide how far <strong>Production data</strong> (orange) shifts away from <strong>Training data</strong> (blue) and watch PSI cross the <code>0.10</code> (Monitor) and <code>0.20</code> (Retrain!) thresholds.</p>
+        <h2>4. Production Failure Modes (Drift &amp; Skew) + PSI Simulator</h2>
+        <p>Models degrade silently when the real world shifts! Spot all <strong>3 failure modes</strong> and slide the PSI distribution shift below.</p>
+      </div>
+      <div class="card-grid-3" style="margin-bottom:12px;">
+        <div class="card why-card"><strong>Data Drift (Covariate Shift)</strong><span>Incoming feature distributions shift vs training (e.g., seasonal user demographics).</span></div>
+        <div class="card warn-card"><strong>Concept Drift</strong><span>Relationship between inputs &amp; target changes (e.g., buying habits shift in a downturn).</span></div>
+        <div class="card" style="border-left:3px solid var(--danger);"><strong>Training–Serving Skew</strong><span>Different feature calculation during training vs live inference (fixed by Feature Stores!).</span></div>
       </div>
       <div class="inline-controls">
         <label>Distribution Shift: <strong id="drShiftVal">0.6</strong> <input id="drShift" type="range" min="0" max="2.5" step="0.1" value="0.6"></label>
@@ -126,6 +173,6 @@
   <footer class="wrap footer">
     <span>Built from <a href="https://github.com/amirthaganeshp/mlops-model-deployment-lab" target="_blank" rel="noopener">mlops-model-deployment-lab</a> · Amirtha Ganesh Pugazhendhi</span>
   </footer>
-  <script src="app.js?v=20261220a" defer></script>
+  <script src="app.js?v=20261220b" defer></script>
 </body>
 </html>

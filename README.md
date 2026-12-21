@@ -4,6 +4,12 @@ Interactive, beginner-friendly visual lab bridging **Jupyter notebooks → relia
 
 - **Live Visual Lab:** https://amirthaganeshp.github.io/mlops-model-deployment-lab/
 
+## The Three Pillars of MLOps (vs Traditional DevOps)
+- **DevOps** tracks **Code**. **MLOps** synchronizes **Code + Data + Model Artifacts** together:
+  - **Code:** Training scripts, feature transformations, model architecture definitions.
+  - **Data:** Raw datasets, validation schemas, feature definitions.
+  - **Model Artifacts:** Serialized weights (`ONNX`, `SavedModel`, `safetensors`), hyperparameters & environment dependencies.
+
 ## Modules
 
 | Folder | What You Learn |

@@ -7,6 +7,17 @@ if (t) {
   });
 }
 
+// --- 0A. Three Pillars of MLOps SVG ---
+document.getElementById('pillarSvg').innerHTML = `
+<svg viewBox="0 0 760 120">
+  <rect x="26" y="18" width="186" height="70" rx="10" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2"/><text x="119" y="48" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700">1. CODE</text><text x="119" y="68" text-anchor="middle" fill="var(--text)" font-size="9.8">Scripts · Features · Architecture</text>
+  <text x="242" y="58" text-anchor="middle" fill="var(--muted)" font-size="18" font-weight="700">+</text>
+  <rect x="272" y="18" width="216" height="70" rx="10" fill="rgba(52,211,153,0.16)" stroke="#34d399" stroke-width="2"/><text x="380" y="48" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">2. DATA</text><text x="380" y="68" text-anchor="middle" fill="var(--text)" font-size="9.8">Snapshots · Schemas · Feature Store</text>
+  <text x="518" y="58" text-anchor="middle" fill="var(--muted)" font-size="18" font-weight="700">+</text>
+  <rect x="548" y="18" width="186" height="70" rx="10" fill="rgba(251,146,60,0.18)" stroke="#fb923c" stroke-width="2"/><text x="641" y="48" text-anchor="middle" fill="#fb923c" font-size="12" font-weight="700">3. MODEL ARTIFACTS</text><text x="641" y="68" text-anchor="middle" fill="var(--text)" font-size="9.8">Weights · Params · Docker/ONNX</text>
+  <text x="380" y="108" text-anchor="middle" fill="var(--muted)" font-size="10">All 3 versioned together = Reproducible, Auditable Production ML (MLflow + DVC + Git)</text>
+</svg>`;
+
 // --- 0. Plain-English Glossary ---
 let glossCat = 'All';
 const GLOSSARY = [
