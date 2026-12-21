@@ -93,6 +93,35 @@ function renderSrv() {
   document.getElementById('srvMeta').textContent = SRVS[srvId].note;
 }
 
+// --- 4A. 4 Temporal Drift Patterns SVG ---
+document.getElementById('driftPatSvg').innerHTML = `
+<svg viewBox="0 0 760 128">
+  <g>
+    <rect x="12" y="14" width="174" height="100" rx="8" fill="rgba(15,23,42,0.32)" stroke="#f43f5e" stroke-width="1.5"/>
+    <text x="99" y="32" text-anchor="middle" fill="#f43f5e" font-size="10.5" font-weight="700">1. Sudden (Abrupt)</text>
+    <polyline points="26,86 92,86 92,48 172,48" fill="none" stroke="#f43f5e" stroke-width="2.6"/>
+    <text x="99" y="104" text-anchor="middle" fill="var(--muted)" font-size="8.5">Instant jump (bug / shock)</text>
+  </g>
+  <g>
+    <rect x="199" y="14" width="174" height="100" rx="8" fill="rgba(15,23,42,0.32)" stroke="#fb923c" stroke-width="1.5"/>
+    <text x="286" y="32" text-anchor="middle" fill="#fb923c" font-size="10.5" font-weight="700">2. Gradual</text>
+    <path d="M213,86 C265,86 290,48 359,48" fill="none" stroke="#fb923c" stroke-width="2.6"/>
+    <text x="286" y="104" text-anchor="middle" fill="var(--muted)" font-size="8.5">Smooth handoff to new dist</text>
+  </g>
+  <g>
+    <rect x="386" y="14" width="174" height="100" rx="8" fill="rgba(15,23,42,0.32)" stroke="#a78bfa" stroke-width="1.5"/>
+    <text x="473" y="32" text-anchor="middle" fill="#a78bfa" font-size="10.5" font-weight="700">3. Incremental</text>
+    <polyline points="400,88 430,88 430,78 462,78 462,68 494,68 494,58 526,58 526,48 546,48" fill="none" stroke="#a78bfa" stroke-width="2.6"/>
+    <text x="473" y="104" text-anchor="middle" fill="var(--muted)" font-size="8.5">Tiny steps compounding</text>
+  </g>
+  <g>
+    <rect x="573" y="14" width="174" height="100" rx="8" fill="rgba(15,23,42,0.32)" stroke="#34d399" stroke-width="1.5"/>
+    <text x="660" y="32" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">4. Recurring (Seasonal)</text>
+    <path d="M587,74 Q605,40 623,74 T659,74 T695,74 T731,74" fill="none" stroke="#34d399" stroke-width="2.6"/>
+    <text x="660" y="104" text-anchor="middle" fill="var(--muted)" font-size="8.5">Predictable holiday cycles</text>
+  </g>
+</svg>`;
+
 // --- 4. Data Drift (PSI) Simulator ---
 function normalPdf(x, mu) { return Math.exp(-0.5 * (x - mu) ** 2) / Math.sqrt(2 * Math.PI); }
 function renderDrift() {

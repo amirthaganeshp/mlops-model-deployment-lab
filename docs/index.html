@@ -140,9 +140,32 @@
         <p>Models degrade silently when the real world shifts! Spot all <strong>3 failure modes</strong> and slide the PSI distribution shift below.</p>
       </div>
       <div class="card-grid-3" style="margin-bottom:12px;">
-        <div class="card why-card"><strong>Data Drift (Covariate Shift)</strong><span>Incoming feature distributions shift vs training (e.g., seasonal user demographics).</span></div>
-        <div class="card warn-card"><strong>Concept Drift</strong><span>Relationship between inputs &amp; target changes (e.g., buying habits shift in a downturn).</span></div>
-        <div class="card" style="border-left:3px solid var(--danger);"><strong>Training–Serving Skew</strong><span>Different feature calculation during training vs live inference (fixed by Feature Stores!).</span></div>
+        <div class="card why-card"><strong>Data Drift (Covariate Shift)</strong><span><code>P(X)</code> changes, <code>P(Y|X)</code> same — input demographics/values shift.</span></div>
+        <div class="card warn-card"><strong>Concept Drift</strong><span><code>P(Y|X)</code> changes — real-world rules shift (e.g., economic shock).</span></div>
+        <div class="card" style="border-left:3px solid var(--danger);"><strong>Training–Serving Skew</strong><span>Mismatch <em>at launch</em> (training vs live code). Drift = change <em>over time</em>.</span></div>
+      </div>
+      <div style="overflow-x:auto;margin-bottom:12px;">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <thead><tr>
+            <th style="border:1px solid var(--border);padding:6px 9px;background:var(--surface-2);color:var(--accent);text-align:left;">Drift Type</th>
+            <th style="border:1px solid var(--border);padding:6px 9px;background:var(--surface-2);color:var(--accent);text-align:left;">Math Shift</th>
+            <th style="border:1px solid var(--border);padding:6px 9px;background:var(--surface-2);color:var(--accent);text-align:left;">What It Means</th>
+            <th style="border:1px solid var(--border);padding:6px 9px;background:var(--surface-2);color:var(--accent);text-align:left;">Example</th>
+          </tr></thead>
+          <tbody>
+            <tr><td style="border:1px solid var(--border);padding:6px 9px;"><strong>Data Drift</strong></td><td style="border:1px solid var(--border);padding:6px 9px;"><code>P(X)</code> changes</td><td style="border:1px solid var(--border);padding:6px 9px;">Input features shift; rules stay valid</td><td style="border:1px solid var(--border);padding:6px 9px;">Older demographic joins app</td></tr>
+            <tr><td style="border:1px solid var(--border);padding:6px 9px;"><strong>Concept Drift</strong></td><td style="border:1px solid var(--border);padding:6px 9px;"><code>P(Y|X)</code> changes</td><td style="border:1px solid var(--border);padding:6px 9px;">Relationship input → target shifts</td><td style="border:1px solid var(--border);padding:6px 9px;">Pandemic changes buying habits</td></tr>
+            <tr><td style="border:1px solid var(--border);padding:6px 9px;"><strong>Label Drift</strong></td><td style="border:1px solid var(--border);padding:6px 9px;"><code>P(Y)</code> changes</td><td style="border:1px solid var(--border);padding:6px 9px;">Baseline target rate shifts</td><td style="border:1px solid var(--border);padding:6px 9px;">Sudden surge in fraud rate</td></tr>
+            <tr><td style="border:1px solid var(--border);padding:6px 9px;"><strong>Prediction Drift</strong></td><td style="border:1px solid var(--border);padding:6px 9px;"><code>P(Ŷ)</code> changes</td><td style="border:1px solid var(--border);padding:6px 9px;">Output distribution shifts (early proxy!)</td><td style="border:1px solid var(--border);padding:6px 9px;">40% fewer loans approved</td></tr>
+            <tr><td style="border:1px solid var(--border);padding:6px 9px;"><strong>Upstream Drift</strong></td><td style="border:1px solid var(--border);padding:6px 9px;">Schema / Pipeline</td><td style="border:1px solid var(--border);padding:6px 9px;">Engineering bug corrupts input</td><td style="border:1px solid var(--border);padding:6px 9px;"><code>°F → °C</code> or unexpected nulls</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <strong style="font-size:12.5px;color:var(--accent);display:block;margin-bottom:6px;">4 Temporal Patterns of Drift (How Fast It Evolves)</strong>
+      <div id="driftPatSvg" class="chart-wrap" style="margin-bottom:12px;"></div>
+      <div class="card-grid" style="margin-bottom:12px;">
+        <div class="card ok-card"><strong>Statistical Distance Metrics</strong><span><strong>PSI</strong> (bucket shift), <strong>KS Test</strong> (numerical features), <strong>Chi-Squared</strong> (categorical features).</span></div>
+        <div class="card why-card"><strong>Ground-Truth Performance</strong><span>Track precision, recall, F1, or RMSE on delayed labels to catch true <strong>concept drift</strong>.</span></div>
       </div>
       <div class="inline-controls">
         <label>Distribution Shift: <strong id="drShiftVal">0.6</strong> <input id="drShift" type="range" min="0" max="2.5" step="0.1" value="0.6"></label>
@@ -173,6 +196,6 @@
   <footer class="wrap footer">
     <span>Built from <a href="https://github.com/amirthaganeshp/mlops-model-deployment-lab" target="_blank" rel="noopener">mlops-model-deployment-lab</a> · Amirtha Ganesh Pugazhendhi</span>
   </footer>
-  <script src="app.js?v=20261220b" defer></script>
+  <script src="app.js?v=20261220c" defer></script>
 </body>
 </html>
